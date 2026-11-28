@@ -327,6 +327,7 @@ function translateHTML(html, translations, lang, components, pagePath) {
     $('html').attr('lang', lang);
 
     // Inject partials
+    if (components.headCommon) $('head').append(`\n${components.headCommon}\n`);
     if (components.header) $('#header-placeholder').replaceWith(components.header);
     if (components.footer) $('#footer-placeholder').replaceWith(components.footer);
 
@@ -564,6 +565,8 @@ function buildPages() {
     ensureDirExists(PUBLIC_DIR);
 
     const components = {
+        headCommon: fs.existsSync(path.join(COMPONENTS_DIR, 'head-common.html'))
+            ? fs.readFileSync(path.join(COMPONENTS_DIR, 'head-common.html'), 'utf8') : '',
         header: fs.existsSync(path.join(COMPONENTS_DIR, 'header.html'))
             ? fs.readFileSync(path.join(COMPONENTS_DIR, 'header.html'), 'utf8') : '',
         footer: fs.existsSync(path.join(COMPONENTS_DIR, 'footer.html'))
