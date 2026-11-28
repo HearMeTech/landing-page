@@ -34,29 +34,47 @@ function updateCopyrightYear() {
 }
 
 /**
- * Sets up the mobile menu toggle functionality.
+ * Sets up the mobile menu toggle functionality with smooth grid animation and a11y state.
  */
 function setupMobileMenu() {
     const menuButton = document.getElementById('mobile-menu-button');
     const mobileMenu = document.getElementById('mobile-menu');
 
-    if (menuButton && mobileMenu) {
-        menuButton.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
+    if (!menuButton || !mobileMenu) return;
 
-        mobileMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
-        });
+    let isOpen = false;
 
-        window.addEventListener('scroll', () => {
-            if (!mobileMenu.classList.contains('hidden')) {
-                mobileMenu.classList.add('hidden');
-            }
-        }, { passive: true });
-    }
+    const setMenuOpen = (open) => {
+        if (isOpen === open) return;
+        isOpen = open;
+
+        menuButton.setAttribute('aria-expanded', String(open));
+        mobileMenu.inert = !open;
+        mobileMenu.classList.toggle('grid-rows-[1fr]', open);
+        mobileMenu.classList.toggle('grid-rows-[0fr]', !open);
+        mobileMenu.classList.toggle('opacity-100', open);
+        mobileMenu.classList.toggle('opacity-0', !open);
+        mobileMenu.classList.toggle('pointer-events-none', !open);
+    };
+
+    menuButton.addEventListener('click', () => {
+        setMenuOpen(!isOpen);
+    });
+
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    window.addEventListener('scroll', () => {
+        if (isOpen) setMenuOpen(false);
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) {
+            setMenuOpen(false);
+            menuButton.focus();
+        }
+    });
 }
 
 /**
