@@ -24,6 +24,15 @@ window.APP_CONFIG.langPrefixRegex = new RegExp(`^\\/(${allLangs.join('|')})(\\/|
 })();
 
 /**
+ * Hides the pre-footer alpha testing CTA banner on the /testing page itself.
+ */
+function setupFooterTestingBanner() {
+    if (window.location.pathname.includes('/testing')) {
+        document.getElementById('footer-testing-banner')?.remove();
+    }
+}
+
+/**
  * Updates the copyright year in the footer dynamically (Modern single-year format).
  */
 function updateCopyrightYear() {
@@ -178,7 +187,7 @@ function setupActiveNavigation() {
                 const id = entry.target.getAttribute('id');
                 const activeLinks = document.querySelectorAll(`nav a[href*="#${id}"], #mobile-menu a[href*="#${id}"]`);
                 activeLinks.forEach(link => {
-                    if (!link.classList.contains('bg-brand-teal')) {
+                    if (!link.classList.contains('bg-teal-700')) {
                         link.classList.add('nav-link-active');
                     }
                 });
@@ -377,6 +386,7 @@ function initCommonElements() {
         sessionStorage.removeItem('lang_switch_scroll_pos');
     }
 
+    setupFooterTestingBanner();
     updateCopyrightYear();
     setupMobileMenu();
     setupLanguageSwitchers();

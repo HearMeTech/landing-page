@@ -1,10 +1,25 @@
-<footer class="bg-brand-navy text-gray-300 py-12 border-t border-gray-800">
+<footer class="section-sheet section-sheet-dark bg-brand-navy dark:bg-slate-950 text-gray-300 pt-16 pb-12 border-t border-gray-800 dark:border-slate-800/80 transition-colors duration-300">
     <div class="container mx-auto px-6">
         
-        <div class="text-center mb-12">
-            <h3 class="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-200 to-teal-400 inline-block" data-i18n="footer.desc">
-                Giving everyone the power to be heard.
-            </h3>
+        <!-- Pre-footer Open Alpha Testing Banner -->
+        <div id="footer-testing-banner" class="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-800/90 via-brand-navy to-teal-950/90 border border-brand-teal/25 p-8 md:p-12 mb-16 text-center shadow-2xl">
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-brand-teal/15 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-brand-teal/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+            <div class="relative z-10 max-w-3xl mx-auto">
+                <span class="inline-block py-1 px-3.5 rounded-full bg-brand-teal/20 text-brand-teal-light border border-brand-teal/30 font-semibold text-sm mb-4" data-i18n="test_section.badge">
+                    Open Alpha
+                </span>
+                <h3 class="text-2xl md:text-4xl font-bold text-white mb-4" data-i18n="test_section.title">
+                    Help Us Give Voice to Everyone
+                </h3>
+                <p class="text-base md:text-lg text-gray-300 mb-8 leading-relaxed max-w-2xl mx-auto" data-i18n="test_section.desc">
+                    Join the closed testing of our new AI models. Provide feedback on speech recognition accuracy and get lifetime premium access to the app absolutely free.
+                </p>
+                <a href="/testing" class="btn-primary btn-ripple inline-flex items-center justify-center bg-teal-700 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-brand-teal-dark transition duration-300 shadow-lg">
+                    <span data-i18n="test_section.btn">Learn More & Join</span>
+                </a>
+            </div>
         </div>
 
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 items-start">
@@ -74,9 +89,14 @@
             </div>
         </div>
 
-        <div class="border-t border-gray-700/50 mt-12 pt-8 text-center text-gray-400 text-sm">
-            &copy; <span id="copyright-year">2026</span> <span data-i18n="footer.company_name"><b>LLC "HearMeTech"</b> (Reg. No. 46281283)</span>. 
-            <span data-i18n="footer.rights">All rights reserved.</span>
+        <div class="border-t border-gray-700/50 mt-12 pt-8 text-center">
+            <p class="text-base md:text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-teal-200 to-teal-400 mb-3" data-i18n="footer.desc">
+                Giving everyone the power to be heard.
+            </p>
+            <p class="text-gray-400 text-sm">
+                © <span id="copyright-year">2026</span> <span data-i18n="footer.company_name"><b>LLC "HearMeTech"</b> (Reg. No. 46281283)</span>. 
+                <span data-i18n="footer.rights">All rights reserved.</span>
+            </p>
         </div>
     </div>
 </footer>

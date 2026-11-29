@@ -54,6 +54,35 @@ html.initial-loading body {
     transform: translateY(0);
 }
 
+/* Layered sheet effect for sections and footer */
+.section-sheet {
+    position: relative;
+    z-index: 10;
+    margin-top: -2rem;
+    border-top-left-radius: 2rem;
+    border-top-right-radius: 2rem;
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 4%);
+}
+
+.dark .section-sheet {
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 25%);
+}
+
+.section-sheet-dark {
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 12%);
+}
+
+.dark .section-sheet-dark {
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 35%);
+}
+
+@media (width >= 768px) {
+    .section-sheet {
+        border-top-left-radius: 2.5rem;
+        border-top-right-radius: 2.5rem;
+    }
+}
+
 /* =========================================
    3. UI Components: Scroll to Top
    ========================================= */
@@ -732,4 +761,42 @@ html[lang="uk"] #video-placeholder {
     #mobile-menu {
         transition: none !important;
     }
+}
+
+
+/* =========================================
+   14. Scrollbar Styling
+   ========================================= */
+
+/* Firefox and browsers without ::-webkit-scrollbar support */
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-width: auto;
+        scrollbar-color: rgb(10 147 150 / 50%) transparent;
+    }
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f8fafc;
+}
+
+.dark ::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: rgb(10 147 150 / 45%);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(10 147 150 / 80%);
 }
