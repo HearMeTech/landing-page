@@ -24,30 +24,6 @@ section[id] {
     scroll-margin-top: 100px;
 }
 
-/* Fix browser autofill background in light and dark themes */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill,
-textarea:-webkit-autofill:hover,
-textarea:-webkit-autofill:focus {
-    -webkit-text-fill-color: #111827;
-    box-shadow: 0 0 0 1000px #f9fafb inset;
-    caret-color: #111827;
-    transition: background-color 5000s ease-in-out 0s;
-}
-
-.dark input:-webkit-autofill,
-.dark input:-webkit-autofill:hover,
-.dark input:-webkit-autofill:focus,
-.dark textarea:-webkit-autofill,
-.dark textarea:-webkit-autofill:hover,
-.dark textarea:-webkit-autofill:focus {
-    -webkit-text-fill-color: #fff;
-    box-shadow: 0 0 0 1000px #0f172a inset;
-    caret-color: #fff;
-}
-
 /* =========================================
    2. Global States & Utilities
    ========================================= */
@@ -823,4 +799,56 @@ html[lang="uk"] #video-placeholder {
 
 ::-webkit-scrollbar-thumb:hover {
     background-color: rgb(10 147 150 / 80%);
+}
+
+/* =========================================
+   15. Form inputs: Autofill, Focus States, and Dark Mode
+   ========================================= */
+
+/* Fix browser autofill background in light and dark themes */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #111827;
+    box-shadow: 0 0 0 1000px #f9fafb inset;
+    caret-color: #111827;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff;
+    box-shadow: 0 0 0 1000px #0f172a inset;
+    caret-color: #fff;
+}
+
+/* Smooth, flash-free focus state for form inputs */
+.contact-input {
+    outline: none;
+    box-shadow: 0 0 0 0 rgb(13 148 136 / 0%);
+    transition: border-color 300ms ease-in-out, box-shadow 300ms ease-in-out;
+}
+
+.contact-input:focus,
+.contact-input:focus-visible {
+    outline: none;
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgb(13 148 136 / 25%);
+}
+
+.dark .contact-input {
+    box-shadow: 0 0 0 0 rgb(45 212 191 / 0%), 0 0 0 0 rgb(20 184 166 / 0%);
+}
+
+.dark .contact-input:focus,
+.dark .contact-input:focus-visible {
+    border-color: #2dd4bf;
+    box-shadow: 0 0 0 2px rgb(45 212 191 / 45%), 0 0 18px rgb(20 184 166 / 25%);
 }
