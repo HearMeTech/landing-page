@@ -307,7 +307,7 @@
     "email": "Your Email",
     "message": "How can we help?",
     "btn_send": "Send Message",
-    "response_time": "We usually reply within 24 hours.",
+    "response_time": "We usually reply within 24 hours",
     "success_title": "Message Sent!",
     "success_desc": "Thanks for reaching out. We'll get back to you shortly.",
     "error_generic": "Failed to send message. Please check your connection.",
