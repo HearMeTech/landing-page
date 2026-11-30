@@ -1,9 +1,9 @@
 # Project Structure
 
-![Directories](https://img.shields.io/badge/directories-13-blue?style=flat-square) ![Files](https://img.shields.io/badge/files-74-success?style=flat-square) ![Depth](https://img.shields.io/badge/depth-Full%20depth-lightgrey?style=flat-square)
+![Directories](https://img.shields.io/badge/directories-14-blue?style=flat-square) ![Files](https://img.shields.io/badge/files-77-success?style=flat-square) ![Depth](https://img.shields.io/badge/depth-Full%20depth-lightgrey?style=flat-square)
 
-> Automatically generated on: 2026-11-20 15:08:27 UTC  
-> Total: **13 directories**, **74 files**  
+> Automatically generated on: 2026-11-30 10:42:21 UTC  
+> Total: **14 directories**, **77 files**  
 > Settings: Full depth | Names only | Exclusions parsed from `.gitignore`
 
 <!-- prettier-ignore -->
@@ -13,9 +13,14 @@ landing-page/
 │   ├── linters
 │   │   └── .htmlhintrc
 │   └── workflows
+│       ├── deploy-functions.yml
 │       ├── firebase-hosting-merge.yml
 │       ├── firebase-hosting-pull-request.yml
 │       └── label-sync.yml
+├── functions
+│   ├── index.js
+│   ├── package-lock.json
+│   └── package.json
 ├── src
 │   ├── assets
 │   │   ├── team
@@ -25,15 +30,15 @@ landing-page/
 │   │   │   ├── dmytro-lebedynets.webp
 │   │   │   ├── evgenia-zavela-averhed.jpg
 │   │   │   ├── evgenia-zavela-averhed.webp
-│   │   │   ├── irina-oleynikova.jpeg
+│   │   │   ├── irina-oleynikova.jpg
 │   │   │   ├── irina-oleynikova.webp
-│   │   │   ├── kateryna-martynova.png
+│   │   │   ├── kateryna-martynova.jpg
 │   │   │   ├── kateryna-martynova.webp
-│   │   │   ├── maksym-trineiev.jpeg
+│   │   │   ├── maksym-trineiev.jpg
 │   │   │   ├── maksym-trineiev.webp
-│   │   │   ├── mykhailo-tkachenko.jpeg
+│   │   │   ├── mykhailo-tkachenko.jpg
 │   │   │   ├── mykhailo-tkachenko.webp
-│   │   │   ├── vitalii-rybalko.jpeg
+│   │   │   ├── vitalii-rybalko.jpg
 │   │   │   └── vitalii-rybalko.webp
 │   │   ├── apple-touch-icon.png
 │   │   ├── favicon-96x96.png
@@ -47,13 +52,9 @@ landing-page/
 │   │   ├── site.webmanifest
 │   │   ├── web-app-manifest-192x192.png
 │   │   └── web-app-manifest-512x512.png
-│   ├── assets_old
-│   │   ├── hearme-hero-speech-communication-dark.png
-│   │   ├── hearme-hero-speech-communication-dark.webp
-│   │   ├── hearme-hero-speech-communication.png
-│   │   └── hearme-hero-speech-communication.webp
 │   ├── components
 │   │   ├── footer.html
+│   │   ├── head-common.html
 │   │   └── header.html
 │   ├── locales
 │   │   ├── de.json
@@ -70,8 +71,10 @@ landing-page/
 │   │   │   ├── invest.js
 │   │   │   ├── maintenance.js
 │   │   │   └── waitlist.js
-│   │   ├── common.js
-│   │   └── firebase-init.js
+│   │   ├── services
+│   │   │   ├── firebase-init.js
+│   │   │   └── form-handler.js
+│   │   └── common.js
 │   ├── styles
 │   │   ├── input.css
 │   │   └── style.css
@@ -85,6 +88,7 @@ landing-page/
 │   └── generate-tree.mjs
 ├── .firebaserc
 ├── .gitignore
+├── .nvmrc
 ├── .stylelintignore
 ├── .stylelintrc.json
 ├── build.js
