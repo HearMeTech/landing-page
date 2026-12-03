@@ -143,8 +143,8 @@ function setupTiltEffect() {
 
 /**
  * Initializes interactive card flip behavior for the Culture section.
- * On fine-pointer devices, hovering flips a card immediately while delaying
- * the unflip of previously hovered cards for a smooth cascading feel.
+ * Flips the target card immediately while delaying unflip of previously active
+ * cards by 500ms on both pointer and touch devices for a smooth cascade.
  */
 function setupFlipCards() {
     const flipCards = Array.from(document.querySelectorAll('.flip-card'));
@@ -180,10 +180,8 @@ function setupFlipCards() {
         card.addEventListener('pointerenter', (event) => {
             if (!supportsHover.matches || event.pointerType !== 'mouse') return;
 
-            // Flip the hovered card immediately and cancel any pending unflip on it
             flipCardNow(card);
 
-            // Delay unflipping any other currently flipped cards
             flipCards.forEach((otherCard) => {
                 if (otherCard !== card && otherCard.classList.contains('is-flipped')) {
                     scheduleUnflip(otherCard, UNFLIP_DELAY_MS);
@@ -197,25 +195,32 @@ function setupFlipCards() {
         });
 
         card.addEventListener('click', (event) => {
-            // On hover-capable mouse devices, click shouldn't fight with hover state
             if (supportsHover.matches && event.pointerType === 'mouse') return;
 
-            const willFlip = !card.classList.contains('is-flipped');
-            flipCards.forEach((otherCard) => {
-                clearScheduledUnflip(otherCard);
-                if (otherCard !== card) {
-                    otherCard.classList.remove('is-flipped');
-                }
-            });
-            card.classList.toggle('is-flipped', willFlip);
+            const isCurrentlyFlipped = card.classList.contains('is-flipped');
+
+            if (isCurrentlyFlipped) {
+                // Tapping the already flipped card brings it back immediately
+                clearScheduledUnflip(card);
+                card.classList.remove('is-flipped');
+            } else {
+                // Flip tapped card immediately and stagger unflip of any other open cards
+                flipCardNow(card);
+                flipCards.forEach((otherCard) => {
+                    if (otherCard !== card && otherCard.classList.contains('is-flipped')) {
+                        scheduleUnflip(otherCard, UNFLIP_DELAY_MS);
+                    }
+                });
+            }
         });
     });
 
     document.addEventListener('click', (event) => {
         if (event.target.closest('.flip-card')) return;
         flipCards.forEach((card) => {
-            clearScheduledUnflip(card);
-            card.classList.remove('is-flipped');
+            if (card.classList.contains('is-flipped')) {
+                scheduleUnflip(card, UNFLIP_DELAY_MS);
+            }
         });
     });
 }
