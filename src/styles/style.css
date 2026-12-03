@@ -46,7 +46,7 @@ html.initial-loading body {
 .reveal {
     opacity: 0;
     transform: translateY(100px);
-    transition: all 1s ease-out;
+    transition: opacity 1s ease-out, transform 1s ease-out;
 }
 
 .reveal.active {
@@ -303,7 +303,6 @@ html.dark .hero-svg-stage #girl .hair {
     isolation: isolate;
     backdrop-filter: blur(4px);
     border: 1px solid rgb(255 255 255 / 10%);
-    transition: border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
 .card-shimmer::before {
@@ -426,6 +425,39 @@ html.dark .tech-card {
 html.dark .tech-card:hover {
     border-color: rgb(10 147 150 / 80%);
     box-shadow: 0 0 25px rgb(10 147 150 / 25%);
+}
+
+#roadmap .max-w-4xl {
+    overflow-x: clip;
+}
+
+#roadmap .tech-card.reveal {
+    opacity: 0;
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#roadmap .tech-card.reveal:nth-child(odd) {
+    transform: translateX(-64px);
+}
+
+#roadmap .tech-card.reveal:nth-child(even) {
+    transform: translateX(64px);
+}
+
+#roadmap .tech-card.reveal.active {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #roadmap .tech-card.reveal,
+    #roadmap .tech-card.reveal:nth-child(odd),
+    #roadmap .tech-card.reveal:nth-child(even),
+    #roadmap .tech-card.reveal.active {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
 }
 
 /* =========================================
@@ -678,12 +710,6 @@ html.dark .tech-card:hover {
 
 .rotate-y-180 {
     transform: rotateY(180deg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .flip-card:hover .flip-card-inner {
-        transform: rotateY(180deg);
-    }
 }
 
 .flip-card.is-flipped .flip-card-inner {

@@ -142,24 +142,81 @@ function setupTiltEffect() {
 }
 
 /**
- * Initializes tap-to-flip card behavior for mobile devices (Culture section).
+ * Initializes interactive card flip behavior for the Culture section.
+ * On fine-pointer devices, hovering flips a card immediately while delaying
+ * the unflip of previously hovered cards for a smooth cascading feel.
  */
 function setupFlipCards() {
-    const flipCards = document.querySelectorAll('.flip-card');
+    const flipCards = Array.from(document.querySelectorAll('.flip-card'));
+    if (flipCards.length === 0) return;
+
+    const UNFLIP_DELAY_MS = 500;
+    const unflipTimers = new WeakMap();
+    const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    const clearScheduledUnflip = (card) => {
+        const timerId = unflipTimers.get(card);
+        if (timerId !== undefined) {
+            clearTimeout(timerId);
+            unflipTimers.delete(card);
+        }
+    };
+
+    const flipCardNow = (card) => {
+        clearScheduledUnflip(card);
+        card.classList.add('is-flipped');
+    };
+
+    const scheduleUnflip = (card, delayMs = UNFLIP_DELAY_MS) => {
+        clearScheduledUnflip(card);
+        const timerId = setTimeout(() => {
+            card.classList.remove('is-flipped');
+            unflipTimers.delete(card);
+        }, delayMs);
+        unflipTimers.set(card, timerId);
+    };
 
     flipCards.forEach((card) => {
-        card.addEventListener('click', () => {
-            flipCards.forEach((c) => {
-                if (c !== card) c.classList.remove('is-flipped');
+        card.addEventListener('pointerenter', (event) => {
+            if (!supportsHover.matches || event.pointerType !== 'mouse') return;
+
+            // Flip the hovered card immediately and cancel any pending unflip on it
+            flipCardNow(card);
+
+            // Delay unflipping any other currently flipped cards
+            flipCards.forEach((otherCard) => {
+                if (otherCard !== card && otherCard.classList.contains('is-flipped')) {
+                    scheduleUnflip(otherCard, UNFLIP_DELAY_MS);
+                }
             });
-            card.classList.toggle('is-flipped');
+        });
+
+        card.addEventListener('pointerleave', (event) => {
+            if (!supportsHover.matches || event.pointerType !== 'mouse') return;
+            scheduleUnflip(card, UNFLIP_DELAY_MS);
+        });
+
+        card.addEventListener('click', (event) => {
+            // On hover-capable mouse devices, click shouldn't fight with hover state
+            if (supportsHover.matches && event.pointerType === 'mouse') return;
+
+            const willFlip = !card.classList.contains('is-flipped');
+            flipCards.forEach((otherCard) => {
+                clearScheduledUnflip(otherCard);
+                if (otherCard !== card) {
+                    otherCard.classList.remove('is-flipped');
+                }
+            });
+            card.classList.toggle('is-flipped', willFlip);
         });
     });
 
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.flip-card')) {
-            flipCards.forEach((c) => c.classList.remove('is-flipped'));
-        }
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('.flip-card')) return;
+        flipCards.forEach((card) => {
+            clearScheduledUnflip(card);
+            card.classList.remove('is-flipped');
+        });
     });
 }
 
