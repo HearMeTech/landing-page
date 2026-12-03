@@ -174,7 +174,8 @@
     "investors": "Investerare",
     "contact": "Kontakt",
     "testing": "Alfatestning",
-    "privacy": "Integritetspolicy"
+    "privacy": "Integritetspolicy",
+    "terms": "Användarvillkor"
   },
   "hero": {
     "title": "Din röst.<br>Dina ord.<br><span class='text-brand-teal'>Äntligen förstådda!</span>",
@@ -334,7 +335,8 @@
     "meta_title": "HearMe — Juridisk information",
     "meta_desc": "Juridisk dokumentation och integritetsinformation för HearMe.",
     "updated_label": "Senast uppdaterad:",
-    "form_notice": "Mer om hur vi behandlar uppgifter i vår <a href='/privacy' class='text-teal-700 dark:text-brand-teal-light underline hover:text-brand-teal-dark transition-colors'>Integritetspolicy</a>"
+    "form_notice": "Mer om hur vi behandlar uppgifter i vår <a href='/privacy' class='text-teal-700 dark:text-brand-teal-light underline hover:text-brand-teal-dark transition-colors'>Integritetspolicy</a>",
+    "btn_back": "Gå tillbaka"
   },
   "footer": {
     "desc": "Ger alla möjligheten att bli hörda",

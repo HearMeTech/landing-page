@@ -174,7 +174,8 @@
     "investors": "Investoren",
     "contact": "Kontakt",
     "testing": "Alpha-Tests",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen"
   },
   "hero": {
     "title": "Ihre Stimme.<br>Ihre Worte.<br><span class='text-brand-teal'>Endlich verstanden!</span>",
@@ -334,7 +335,8 @@
     "meta_title": "HearMe — Rechtliches",
     "meta_desc": "Rechtliche Hinweise und Datenschutzinformationen von HearMe.",
     "updated_label": "Zuletzt aktualisiert:",
-    "form_notice": "Mehr zur Datenverarbeitung in unserer <a href='/privacy' class='text-teal-700 dark:text-brand-teal-light underline hover:text-brand-teal-dark transition-colors'>Datenschutzerklärung</a>"
+    "form_notice": "Mehr zur Datenverarbeitung in unserer <a href='/privacy' class='text-teal-700 dark:text-brand-teal-light underline hover:text-brand-teal-dark transition-colors'>Datenschutzerklärung</a>",
+    "btn_back": "Zurück"
   },
   "footer": {
     "desc": "Jedem Menschen die Kraft geben, gehört zu werden",
