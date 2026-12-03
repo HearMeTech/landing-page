@@ -173,7 +173,8 @@
     "team": "Наша команда",
     "investors": "Інвесторам",
     "contact": "Контакти",
-    "testing": "Альфа-тестування"
+    "testing": "Альфа-тестування",
+    "privacy": "Політика приватності"
   },
   "hero": {
     "title": "Ваш голос.<br>Ваші слова.<br><span class='text-brand-teal'>Нарешті почуті!</span>",
@@ -324,11 +325,16 @@
     "comment_placeholder": "Побажання чи коментарі? (необов'язково)",
     "btn_join": "Долучитися",
     "btn_joining": "Внесення до списку...",
-    "privacy": "Ми поважаємо вашу приватність. Жодного спаму.",
     "success_title": "Ви у списку!",
     "success_desc": "Дякуємо, що долучилися до <b>HearMe</b>. Скоро ми надішлемо вам запрошення до раннього доступу.",
     "btn_back": "На головну сторінку",
     "error_title": "Щось пішло не так"
+  },
+  "legal": {
+    "meta_title": "HearMe — Правова інформація",
+    "meta_desc": "Правові документи та положення про приватність HearMe.",
+    "updated_label": "Останнє оновлення:",
+    "form_notice": "Докладніше про обробку даних — у <a href='/privacy' class='text-teal-700 dark:text-brand-teal-light underline hover:text-brand-teal-dark transition-colors'>Політиці приватності</a>"
   },
   "footer": {
     "desc": "Даємо кожному можливість бути почутим",

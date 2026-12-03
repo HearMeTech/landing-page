@@ -4,6 +4,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import * as cheerio from 'cheerio';
+import { marked } from 'marked';
 
 /**
  * ==========================================
@@ -18,6 +19,9 @@ const SRC_DIR = path.join(__dirname, 'src');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const LOCALES_DIR = path.join(SRC_DIR, 'locales');
 const COMPONENTS_DIR = path.join(SRC_DIR, 'components');
+const TEMPLATES_DIR = path.join(SRC_DIR, 'templates');
+const CONTENT_DIR = path.join(__dirname, 'content');
+const LEGAL_CONTENT_DIR = path.join(CONTENT_DIR, 'legal');
 
 // Build timestamp fallback for assets generated after this script (e.g., tailwind.css)
 const BUILD_VERSION = String(Date.now());
@@ -63,6 +67,19 @@ const SEO_PAGES = [
     { file: 'testing.html', path: 'testing', priority: '0.90', changefreq: 'monthly' }
 ];
 
+const LEGAL_DEFAULT_DATE = '2026-11-30';
+const LEGAL_ENTITY_BY_LANG = {
+    uk: 'ТОВ «ХірМіТех»',
+    en: 'LLC "HearMeTech"',
+    de: 'LLC "HearMeTech"',
+    es: 'LLC "HearMeTech"',
+    fr: 'LLC "HearMeTech"',
+    pt: 'LLC "HearMeTech"',
+    sv: 'LLC "HearMeTech"'
+};
+const LEGAL_EDRPOU = '46281283';
+const LEGAL_CONTACT_EMAIL = 'conduct@hearme.tech';
+
 // Exclusions
 const EXCLUDED_SCRIPTS = ['maintenance.js'];
 const EXCLUDED_STYLES = ['input.css'];
@@ -77,6 +94,10 @@ const VERSIONED_LINK_SELECTOR = [
     'link[rel="manifest"][href]'
 ].join(', ');
 
+marked.setOptions({
+    gfm: true,
+    breaks: false
+});
 
 /**
  * ==========================================
@@ -118,6 +139,76 @@ function ensureDirExists(dirPath) {
     if (!fs.existsSync(dirPath)) {
         fs.mkdirSync(dirPath, { recursive: true });
     }
+}
+
+/**
+ * Parses YAML-like frontmatter from a Markdown string without external dependencies.
+ * Throws an error if frontmatter is missing or malformed.
+ *
+ * @param {string} rawMarkdown
+ * @param {string} sourceLabel
+ * @returns {{ meta: Record<string, string>, body: string }}
+ */
+function parseFrontmatter(rawMarkdown, sourceLabel) {
+    const normalized = rawMarkdown.replace(/\r\n/g, '\n');
+    const match = normalized.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+
+    if (!match) {
+        throw new Error(`Missing or invalid frontmatter block in ${sourceLabel}`);
+    }
+
+    const [, frontmatterBlock, body] = match;
+    const meta = {};
+
+    for (const line of frontmatterBlock.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+
+        const colonIndex = trimmed.indexOf(':');
+        if (colonIndex === -1) {
+            throw new Error(`Invalid frontmatter line "${line}" in ${sourceLabel}`);
+        }
+
+        const key = trimmed.slice(0, colonIndex).trim();
+        let value = trimmed.slice(colonIndex + 1).trim();
+
+        if (
+            (value.startsWith('"') && value.endsWith('"')) ||
+            (value.startsWith("'") && value.endsWith("'"))
+        ) {
+            value = value.slice(1, -1);
+        }
+
+        meta[key] = value;
+    }
+
+    return { meta, body };
+}
+
+/**
+ * Replaces deterministic template tokens inside Markdown content prior to HTML conversion.
+ *
+ * @param {string} markdownBody
+ * @param {string} lang
+ * @param {Record<string, string>} meta
+ * @returns {string}
+ */
+function interpolateMarkdownTokens(markdownBody, lang, meta) {
+    const effectiveDate = meta.updatedAt || LEGAL_DEFAULT_DATE;
+    const tokens = {
+        effectiveDate,
+        lastUpdated: effectiveDate,
+        companyName: LEGAL_ENTITY_BY_LANG[lang] || LEGAL_ENTITY_BY_LANG[DEFAULT_LANG],
+        edrpou: LEGAL_EDRPOU,
+        contactEmail: LEGAL_CONTACT_EMAIL
+    };
+
+    return markdownBody.replace(/\{\{(\w+)\}\}/g, (placeholder, key) => {
+        if (Object.prototype.hasOwnProperty.call(tokens, key)) {
+            return tokens[key];
+        }
+        throw new Error(`Unknown Markdown token ${placeholder} for language [${lang}]`);
+    });
 }
 
 /**
@@ -247,7 +338,6 @@ function applyAssetVersioning($) {
  * External CDN imports (https://...) remain untouched.
  */
 function applyJsImportCacheBusting(jsContent) {
-    // Handles static imports/re-exports (`from './...'`, `import './...'`) and dynamic `import('./...')`
     return jsContent.replace(
         /(\b(?:from|import)\s*\(?\s*['"])(\.\.?\/[^'"?]+\.js)(?:\?v=[^'"]*)?(['"])/g,
         `$1$2?v=${BUILD_VERSION}$3`
@@ -289,7 +379,6 @@ function copyDirectory(src, dest, exclude = [], options = {}) {
         }
     }
 }
-
 
 /**
  * ==========================================
@@ -420,13 +509,13 @@ function translateHTML(html, translations, lang, components, pagePath) {
     const langPrefix = `/${lang}`;
     $('a[href^="/"]').each((_, el) => {
         const href = $(el).attr('href');
-        if (href.startsWith('//')) return; // Ignore external protocol-relative links
+        if (href.startsWith('//')) return;
 
         if (href === '/') {
             $(el).attr('href', `${langPrefix}/`);
         } else if (href.startsWith('/#')) {
             if (pagePath === '') {
-                $(el).attr('href', href.substring(1)); // Convert to pure anchor on home page
+                $(el).attr('href', href.substring(1));
             } else {
                 $(el).attr('href', `${langPrefix}${href}`);
             }
@@ -477,6 +566,91 @@ function translateHTML(html, translations, lang, components, pagePath) {
     applyAssetVersioning($);
 
     return $.html();
+}
+
+/**
+ * Discovers legal document slugs (e.g., `privacy`, `terms`) from `content/legal/<defaultLang>/`
+ * and strictly requires every supported language to have its corresponding Markdown file.
+ * No fallbacks are allowed: missing localized files fail the build immediately.
+ *
+ * @returns {Array<{ slug: string, byLang: Record<string, { meta: Record<string, string>, html: string }> }>}
+ */
+function loadStrictLegalDocuments() {
+    const baseLangDir = path.join(LEGAL_CONTENT_DIR, DEFAULT_LANG);
+    if (!fs.existsSync(baseLangDir)) {
+        throw new Error(`Missing required base legal directory: ${baseLangDir}`);
+    }
+
+    const slugs = fs.readdirSync(baseLangDir, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+        .map((entry) => entry.name.slice(0, -3))
+        .sort();
+
+    if (slugs.length === 0) {
+        throw new Error(`No Markdown documents found in ${baseLangDir}`);
+    }
+
+    return slugs.map((slug) => {
+        const byLang = {};
+
+        for (const lang of SUPPORTED_LANG_CODES) {
+            const mdPath = path.join(LEGAL_CONTENT_DIR, lang, `${slug}.md`);
+            if (!fs.existsSync(mdPath)) {
+                throw new Error(
+                    `Missing required legal document for language [${lang}]: expected ${path.relative(__dirname, mdPath)}`
+                );
+            }
+
+            const rawMarkdown = fs.readFileSync(mdPath, 'utf8');
+            const { meta, body } = parseFrontmatter(rawMarkdown, path.relative(__dirname, mdPath));
+
+            if (!meta.title || !meta.description) {
+                throw new Error(
+                    `Frontmatter in ${path.relative(__dirname, mdPath)} must define both "title" and "description"`
+                );
+            }
+
+            const interpolatedBody = interpolateMarkdownTokens(body, lang, meta);
+            const html = marked.parse(interpolatedBody);
+
+            byLang[lang] = {
+                meta: {
+                    ...meta,
+                    updatedAt: meta.updatedAt || LEGAL_DEFAULT_DATE
+                },
+                html
+            };
+        }
+
+        return { slug, byLang };
+    });
+}
+
+/**
+ * Renders a legal Markdown document into `src/templates/legal.html` for a given language.
+ */
+function renderLegalDocumentHtml(templateHtml, docEntry, lang, translations, components) {
+    const localizedDoc = docEntry.byLang[lang];
+    const $ = cheerio.load(templateHtml);
+
+    const pageTitle = localizedDoc.meta.title;
+    const pageDesc = localizedDoc.meta.description;
+    const ogImageAlt = getNestedValue(translations, 'meta.ogImageAlt') || pageTitle;
+
+    $('title').text(pageTitle);
+    $('meta[name="description"]').attr('content', pageDesc);
+    $('meta[property="og:title"]').attr('content', pageTitle);
+    $('meta[property="og:description"]').attr('content', pageDesc);
+    $('meta[property="og:image:alt"]').attr('content', ogImageAlt);
+    $('meta[name="twitter:title"]').attr('content', pageTitle);
+    $('meta[name="twitter:description"]').attr('content', pageDesc);
+    $('meta[name="twitter:image:alt"]').attr('content', ogImageAlt);
+
+    $('#legal-heading').text(pageTitle);
+    $('#legal-updated-date').text(localizedDoc.meta.updatedAt);
+    $('#legal-content').html(localizedDoc.html);
+
+    return translateHTML($.html(), translations, lang, components, docEntry.slug);
 }
 
 /**
@@ -573,13 +747,25 @@ function buildPages() {
             ? fs.readFileSync(path.join(COMPONENTS_DIR, 'footer.html'), 'utf8') : ''
     };
 
+    const legalTemplatePath = path.join(TEMPLATES_DIR, 'legal.html');
+    const legalDocuments = fs.existsSync(LEGAL_CONTENT_DIR) ? loadStrictLegalDocuments() : [];
+
+    if (legalDocuments.length > 0 && !fs.existsSync(legalTemplatePath)) {
+        throw new Error(`Missing legal page template: ${path.relative(__dirname, legalTemplatePath)}`);
+    }
+
+    const legalTemplateHtml = legalDocuments.length > 0
+        ? fs.readFileSync(legalTemplatePath, 'utf8')
+        : '';
+
+    const translationsByLang = new Map();
+
     SUPPORTED_LANG_CODES.forEach((lang) => {
         const localePath = path.join(LOCALES_DIR, `${lang}.json`);
-        let translations = {};
-
-        if (fs.existsSync(localePath)) {
-            translations = JSON.parse(fs.readFileSync(localePath, 'utf8'));
-        }
+        const translations = fs.existsSync(localePath)
+            ? JSON.parse(fs.readFileSync(localePath, 'utf8'))
+            : {};
+        translationsByLang.set(lang, translations);
 
         const outputDir = path.join(PUBLIC_DIR, lang);
         ensureDirExists(outputDir);
@@ -602,11 +788,23 @@ function buildPages() {
             }
         });
 
+        legalDocuments.forEach((docEntry) => {
+            const renderedLegalHtml = renderLegalDocumentHtml(
+                legalTemplateHtml,
+                docEntry,
+                lang,
+                translations,
+                components
+            );
+            const legalOutputPath = path.join(outputDir, `${docEntry.slug}.html`);
+            fs.writeFileSync(legalOutputPath, renderedLegalHtml, 'utf8');
+            console.log(`✅ Generated: /${path.relative(PUBLIC_DIR, legalOutputPath)}`);
+        });
+
         // Fallback: Copy English 404 to root /404.html for Firebase rewrite handling
         if (lang === DEFAULT_LANG && fs.existsSync(path.join(outputDir, '404.html'))) {
             let root404Html = fs.readFileSync(path.join(outputDir, '404.html'), 'utf8');
 
-            // Inject an instant redirect script at the top of <head>
             const supportedCodes = JSON.stringify(SUPPORTED_LANG_CODES);
             const smart404Script = `
     <script>
@@ -631,18 +829,29 @@ function buildPages() {
             console.log('✅ Fallback /404.html created in root public directory');
         }
     });
+
+    return { legalDocuments };
 }
 
 /**
  * Generates dynamic sitemap.xml and robots.txt based on the configuration.
  */
-function generateSEOFiles() {
+function generateSEOFiles(legalDocuments = []) {
     console.log('🗺️ Generating sitemap.xml and robots.txt...');
 
     const today = new Date().toISOString().split('T')[0];
+    const seoEntries = [
+        ...SEO_PAGES,
+        ...legalDocuments.map((doc) => ({
+            file: `${doc.slug}.html`,
+            path: doc.slug,
+            priority: '0.30',
+            changefreq: 'monthly'
+        }))
+    ];
+
     let sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
 
-    // Root domain entry pointing to language alternatives
     sitemapContent += `  <url>\n`;
     sitemapContent += `    <loc>${BASE_URL}/</loc>\n`;
     sitemapContent += `    <lastmod>${today}</lastmod>\n`;
@@ -655,7 +864,7 @@ function generateSEOFiles() {
     sitemapContent += `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/en/" />\n`;
     sitemapContent += `  </url>\n`;
 
-    SEO_PAGES.forEach((page) => {
+    seoEntries.forEach((page) => {
         SUPPORTED_LANG_CODES.forEach((lang) => {
             const pageUrl = getPageUrl(lang, page.path);
 
@@ -679,7 +888,6 @@ function generateSEOFiles() {
     sitemapContent += `</urlset>`;
     fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapContent, 'utf8');
 
-    // Generate robots.txt
     const baseDisallowRules = ROBOTS_DISALLOW_PATHS
         .map((disallowPath) => `Disallow: ${disallowPath}`)
         .join('\n');
@@ -735,13 +943,13 @@ try {
     console.log(`🚀 Starting build... Version Hash: ${BUILD_VERSION}`);
     cleanPublicDir();
     copyAssets();
-    buildPages();
+    const { legalDocuments } = buildPages();
     assertNoMissingAssets();
     generateRootRedirector();
-    generateSEOFiles();
+    generateSEOFiles(legalDocuments);
     generateHealthFile();
     console.log(`🎉 Build completed successfully! (${ASSET_HASH_CACHE.size} assets versioned)`);
 } catch (error) {
     console.error('❌ Build failed:', error);
-    process.exit(1); // Ensures CI/CD pipelines fail immediately if an error occurs
+    process.exit(1);
 }

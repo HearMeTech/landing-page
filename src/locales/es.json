@@ -173,7 +173,8 @@
     "team": "Equipo",
     "investors": "Inversores",
     "contact": "Contacto",
-    "testing": "Pruebas Alfa"
+    "testing": "Pruebas Alfa",
+    "privacy": "Política de privacidad"
   },
   "hero": {
     "title": "Su voz.<br>Sus palabras.<br><span class='text-brand-teal'>¡Por fin comprendidas!</span>",
@@ -324,11 +325,16 @@
     "comment_placeholder": "¿Preguntas o comentarios? (Opcional)",
     "btn_join": "Unirse ahora",
     "btn_joining": "Uniéndose...",
-    "privacy": "Respetamos su privacidad. Cero spam garantizado.",
     "success_title": "¡Ya está en la lista!",
     "success_desc": "Gracias por unirse a <b>HearMe</b>. Pronto nos pondremos en contacto con usted para enviarle su invitación de acceso anticipado.",
     "btn_back": "Volver al inicio",
     "error_title": "Algo salió mal"
+  },
+  "legal": {
+    "meta_title": "HearMe — Información legal",
+    "meta_desc": "Documentación legal y aviso de privacidad de HearMe.",
+    "updated_label": "Última actualización:",
+    "form_notice": "Más información sobre el tratamiento de datos en nuestra <a href='/privacy' class='text-teal-700 dark:text-brand-teal-light underline hover:text-brand-teal-dark transition-colors'>Política de privacidad</a>"
   },
   "footer": {
     "desc": "Dando a todos el poder de ser escuchados",
